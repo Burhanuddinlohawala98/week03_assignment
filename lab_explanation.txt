@@ -1,0 +1,50 @@
+Lab 1: Creating the Data (cities.csv and sales_raw.csv)
+
+What I did:
+
+First, I set up a new folder called week03 in VS Code and installed the two Python libraries I needed: pandas and requests. Then I created a small reference file called cities.csv by hand, listing four Indian cities (Chennai, Mumbai, Delhi, and Kolkata) along with their state, region, latitude, and longitude. After that, I wrote and ran a Python script called make_raw.py to generate sales_raw.csv. It created 1,020 rows of sales data, complete with intentional messes—like duplicate rows, missing amounts, text values ("abc") inside the amount column, and messy city names like " chennai " with extra spaces and lowercase letters. Using a random seed of 42 meant my generated data would match everyone else's.
+
+What I learned:
+
+I learned how to set up a clean Python workspace and how to build structured CSV files from scratch. More importantly, seeing how the messy data was created helped me understand the exact kinds of real-world problems data engineers deal with every day—duplicates, typos, extra whitespace, and bad data types. I also picked up a great screen reader tip: turning on all punctuation in NVDA makes it much easier to catch missing commas when typing CSVs.
+
+Lab 2: Extracting Weather from an API (extract.py and weather.json)
+
+What I did:
+
+In this lab, I wrote a script called extract.py to pull live data from the internet. I read my cities.csv file into pandas, looped through each city, and used the requests library to call the free Open-Meteo REST API with each city's latitude and longitude. I asked for the current temperature, checked that the request succeeded using raise_for_status(), and saved all four city temperatures into a new file called weather.json.
+
+What I learned:
+
+I learned how to talk to a REST API directly from Python code without needing a browser or an API key. I now understand how endpoints, parameters, timeouts, and HTTP status codes work together to fetch live JSON data. Saving the response cleanly to a JSON file taught me how to extract and store external data so the rest of my pipeline can use it reliably.
+
+Lab 3: Profiling the Raw Data (profile.py and profile.txt)
+
+What I did:
+
+Before fixing a single thing in sales_raw.csv, I wrote profile.py to inspect it thoroughly. Instead of trying to read over a thousand rows on screen, I had pandas answer short, targeted questions—shape, data types, missing value counts, duplicate counts, and city value counts—and saved the summary into profile.txt. Opening that file revealed 1,020 rows and 3 columns, 10 missing amounts, 20 duplicate rows, and " chennai " appearing 21 times.
+
+What I learned:
+
+My biggest takeaway here was the golden rule of data cleaning: always profile before you clean. Counting the problems first gave me a clear checklist of what needed fixing and a baseline to verify my results later. Writing the report to a text file was also a game-changer for accessibility—it let me move through the findings line by line with my screen reader instead of getting overwhelmed by huge terminal outputs.
+
+Lab 4: Cleaning and Joining the Data (transform.py)
+
+What I did:
+
+Next, I created transform.py to clean up sales_raw.csv and combine all my data sources. I followed a specific cleaning order: first I dropped the 20 exact duplicate rows, then I trimmed spaces and fixed capitalization in the city names, converted the amount column to numbers (turning "abc" into NaN), dropped the 19 rows with missing or invalid amounts, and converted the remaining amounts into whole integers. Finally, I used left joins with pandas merge to attach state and region info from cities.csv and live temperatures from weather.json. When I ran it, I ended up with 981 clean rows.
+
+What I learned:
+
+I learned why the order of operations matters so much when cleaning data—fixing duplicates, text formatting, data types, and missing values in sequence keeps things predictable and bug-free. I also learned how to use pd.to_numeric with errors="coerce" to safely handle bad text values, and how to use left joins to enrich a main sales table with extra details from other CSV and JSON files.
+
+Lab 5: Aggregating and Checking Data Quality (sales_clean.csv)
+
+
+What I did:
+
+To finish up transform.py, I added three automated quality checks using assert statements to make sure every order_id was unique, every amount was between 1 and 100,000, and every city had a valid region. I even tested a failure on purpose by lowering the max limit to 1,000 so I could hear the AssertionError: Bad amount message stop the script. Once I set it back to 100,000, I grouped the data by region to calculate total orders and sales amounts (East: 241, North: 252, South: 259, West: 229) and saved the final dataset to sales_clean.csv.
+
+What I learned:
+
+I learned how powerful assert statements are as a safety net. It is much better for a pipeline to stop early with a clear error message than to quietly pass bad data into reports that people trust. I also learned how to summarize data quickly using groupby and agg, turning raw records into useful regional insights.
